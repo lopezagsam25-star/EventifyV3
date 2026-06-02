@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        .footer-modern {
+            background-color: #1e2a3a;
+            border-top: 1px solid #2c3e50;
+            font-family: 'Poppins', sans-serif;
+        }
+        .footer-modern p, .footer-modern small {
+            margin-bottom: 0;
+            line-height: 1.5;
+        }
+        .footer-modern a {
+            color: #e0e0e0;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .footer-modern a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+        .footer-modern .heart-icon {
+            color: #e74c3c;
+        }
+        @media (max-width: 576px) {
+            .footer-modern .container {
+                padding: 0 1rem;
+            }
+            .footer-modern p, .footer-modern small {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <footer th:fragment="footer" class="footer-modern text-white mt-4 py-3" style="background-color: #1e2a3a;">
+        <div class="container text-center">
+            <p class="mb-0">
+                <i class="bi bi-c-circle"></i> 2025 Eventify - Gestión de Eventos. Todos los derechos reservados.
+            </p>
+            <small class="text-muted">
+                <i class="bi bi-code-slash"></i> Desarrollado con Spring Boot, Thymeleaf y Bootstrap
+            </small>
+        </div>
+    </footer>
+</body>
+</html>

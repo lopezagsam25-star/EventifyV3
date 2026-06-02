@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Eventify</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f6f9;
+        }
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 1rem 2rem rgba(0,0,0,0.1) !important;
+        }
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    
+    <div class="container mt-4">
+        <!-- Hero con imagen de fondo y bienvenida -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="p-5 text-white rounded-4 shadow" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80'); background-size: cover; background-position: center;">
+                    <h1 class="display-5 fw-bold"><i class="bi bi-stars me-2"></i>Bienvenido a Eventify</h1>
+                    <p class="lead">Gestiona eventos, asistentes e inscripciones de manera profesional.</p>
+                    <a href="/evento/nuevo" class="btn btn-light btn-lg mt-2"><i class="bi bi-plus-circle me-2"></i>Crear nuevo evento</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjetas de estadísticas rápidas (ejemplo con datos simulados) -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="card card-hover shadow-sm border-0 rounded-4">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="bg-gradient-primary rounded-circle p-3 me-3 text-white">
+                            <i class="bi bi-calendar-week fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="text-muted mb-1">Total Eventos</h6>
+                            <h3 class="mb-0 fw-bold" th:text="${#lists.size(eventosMasInscripciones)}">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-hover shadow-sm border-0 rounded-4">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="bg-success bg-gradient rounded-circle p-3 me-3 text-white">
+                            <i class="bi bi-person-check fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="text-muted mb-1">Asistentes</h6>
+                            <h3 class="mb-0 fw-bold" th:text="${#lists.size(asistentes)}">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-hover shadow-sm border-0 rounded-4">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="bg-warning bg-gradient rounded-circle p-3 me-3 text-white">
+                            <i class="bi bi-ticket-perforated fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="text-muted mb-1">Inscripciones</h6>
+                            <h3 class="mb-0 fw-bold" th:text="${#lists.size(inscripciones)}">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-hover shadow-sm border-0 rounded-4">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="bg-info bg-gradient rounded-circle p-3 me-3 text-white">
+                            <i class="bi bi-building fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="text-muted mb-1">Organizadores</h6>
+                            <h3 class="mb-0 fw-bold" th:text="${#lists.size(organizadoresMasEventos)}">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de eventos destacados con imágenes -->
+        <div class="row">
+            <div class="col-12 mb-3">
+                <h2 class="fw-bold"><i class="bi bi-trophy-fill text-warning me-2"></i>Eventos con más inscripciones</h2>
+            </div>
+            <div th:each="evento : ${eventosMasInscripciones}" class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden card-hover">
+                    <img th:src="@{https://picsum.photos/id/}{${evento.id % 100}}/400/200" class="card-img-top" alt="Imagen evento" style="height: 180px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold" th:text="${evento.nombre}">Evento</h5>
+                        <p class="card-text text-muted"><i class="bi bi-geo-alt-fill me-1"></i> <span th:text="${evento.ubicacion}"></span></p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary rounded-pill px-3 py-2">
+                                <i class="bi bi-people-fill me-1"></i> <span th:text="${#lists.size(evento.inscripciones)}"></span> inscritos
+                            </span>
+                            <a th:href="@{/evento/ver/{id}(id=${evento.id})}" class="btn btn-sm btn-outline-primary">Ver detalles</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/validaciones.js}"></script>
+</body>
+</html>

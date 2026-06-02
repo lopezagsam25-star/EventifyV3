@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Eventify</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos existentes (no los modifico) */
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); }
+        .card-dashboard { border: none; border-radius: 20px; transition: transform 0.3s ease, box-shadow 0.3s ease; overflow: hidden; }
+        .card-dashboard:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        .card-header-gradient-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-bottom: none; padding: 1rem 1.5rem; }
+        .card-header-gradient-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border-bottom: none; padding: 1rem 1.5rem; }
+        .card-header-gradient-info { background: linear-gradient(135deg, #3b8d99 0%, #6c63ff 100%); border-bottom: none; padding: 1rem 1.5rem; }
+        .badge-custom { padding: 8px 15px; border-radius: 50px; font-weight: 500; }
+        .table-custom { border-radius: 15px; overflow: hidden; }
+        .table-custom thead th { background: #f8f9fc; border-bottom: 2px solid #e9ecef; font-weight: 600; }
+        .table-custom tbody tr:hover { background: #f8f9ff; }
+        .welcome-icon { font-size: 3rem; background: rgba(255,255,255,0.2); width: 70px; height: 70px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="flex-grow-1">
+        <div class="container mt-4">
+            <!-- Cabecera de bienvenida (sin cambios) -->
+            <div class="dashboard-header shadow-sm d-flex justify-content-between align-items-center flex-wrap" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px; padding: 2rem; margin-bottom: 2rem; color: white;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="welcome-icon"><i class="bi bi-graph-up"></i></div>
+                    <div><h2 class="mb-1 fw-bold">¡Bienvenido de vuelta!</h2><p class="mb-0 opacity-75">Panel de control de Eventify - Gestión de eventos profesional</p></div>
+                </div>
+                <div class="mt-2 mt-sm-0"><span class="badge bg-light text-dark px-3 py-2"><i class="bi bi-calendar-week me-1"></i> <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy')}"></span></span></div>
+            </div>
+
+            <!-- Tarjetas de estadísticas (opcionales, sin cambios) -->
+            <div class="row mb-4 g-3">
+                <div class="col-md-4"><div class="card card-dashboard shadow-sm border-0"><div class="card-body d-flex align-items-center"><div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3"><i class="bi bi-calendar-event-fill text-primary fs-3"></i></div><div><h6 class="text-muted mb-1">Total Eventos</h6><h3 class="mb-0 fw-bold" th:text="${#lists.size(eventosMasInscripciones)}">0</h3></div></div></div></div>
+                <div class="col-md-4"><div class="card card-dashboard shadow-sm border-0"><div class="card-body d-flex align-items-center"><div class="bg-success bg-opacity-10 rounded-circle p-3 me-3"><i class="bi bi-people-fill text-success fs-3"></i></div><div><h6 class="text-muted mb-1">Organizadores</h6><h3 class="mb-0 fw-bold" th:text="${#lists.size(organizadoresMasEventos)}">0</h3></div></div></div></div>
+                <div class="col-md-4"><div class="card card-dashboard shadow-sm border-0"><div class="card-body d-flex align-items-center"><div class="bg-info bg-opacity-10 rounded-circle p-3 me-3"><i class="bi bi-ticket-perforated-fill text-info fs-3"></i></div><div><h6 class="text-muted mb-1">Inscripciones totales</h6><h3 class="mb-0 fw-bold" th:text="${totalInscripciones}">0</h3></div></div></div></div>
+            </div>
+
+            <div class="row">
+                <!-- Eventos con más inscripciones -->
+                <div class="col-md-6 mb-4">
+                    <div class="card card-dashboard shadow-sm h-100">
+                        <div class="card-header-gradient-primary text-white"><h5 class="mb-0"><i class="bi bi-trophy-fill me-2"></i> Eventos con más inscripciones</h5></div>
+                        <div class="card-body p-0">
+                            <div th:if="${eventosMasInscripciones.isEmpty()}" class="alert alert-info m-3">No hay eventos registrados</div>
+                            <ul class="list-group list-group-flush" th:unless="${eventosMasInscripciones.isEmpty()}">
+                                <li class="list-group-item d-flex justify-content-between align-items-center py-3" th:each="evento : ${eventosMasInscripciones}">
+                                    <div><strong class="fs-5" th:text="${evento.nombre}"></strong><br><small class="text-muted"><i class="bi bi-calendar3"></i> <span th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')}"></span></small></div>
+                                    <span class="badge bg-primary rounded-pill fs-6 px-3 py-2" th:text="${evento.inscripciones.size()} + ' inscripciones'"></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <!-- Organizadores con más eventos -->
+                <div class="col-md-6 mb-4">
+                    <div class="card card-dashboard shadow-sm h-100">
+                        <div class="card-header-gradient-success text-white"><h5 class="mb-0"><i class="bi bi-person-badge-fill me-2"></i> Organizadores con más eventos</h5></div>
+                        <div class="card-body p-0">
+                            <div th:if="${organizadoresMasEventos.isEmpty()}" class="alert alert-info m-3">No hay organizadores registrados</div>
+                            <ul class="list-group list-group-flush" th:unless="${organizadoresMasEventos.isEmpty()}">
+                                <li class="list-group-item d-flex justify-content-between align-items-center py-3" th:each="org : ${organizadoresMasEventos}">
+                                    <div><strong class="fs-5" th:text="${org.nombre}"></strong><br><small class="text-muted"><i class="bi bi-briefcase-fill"></i> <span th:text="${org.areaResponsable}"></span></small></div>
+                                    <span class="badge bg-success rounded-pill fs-6 px-3 py-2" th:text="${org.eventos.size()} + ' eventos'"></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 mb-4">
+                    <div class="card card-dashboard shadow-sm">
+                        <div class="card-header-gradient-info text-white">
+                            <h5 class="mb-0"><i class="bi bi-door-open-fill me-2"></i> Eventos con plazas disponibles</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div th:if="${eventosConAforoDisponible.isEmpty()}" class="alert alert-warning m-3">
+                                <i class="bi bi-exclamation-triangle-fill"></i> No hay eventos con plazas libres en este momento.
+                            </div>
+                            <div class="table-responsive" th:unless="${eventosConAforoDisponible.isEmpty()}">
+                                <table class="table table-hover table-custom mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th><i class="bi bi-calendar-event"></i> Evento</th>
+                                            <th><i class="bi bi-clock-history"></i> Fecha</th>
+                                            <th><i class="bi bi-people-fill"></i> Aforo Total</th>
+                                            <th><i class="bi bi-person-check-fill"></i> Inscripciones</th>
+                                            <th><i class="bi bi-door-open-fill"></i> Plazas Disponibles</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="evento : ${eventosConAforoDisponible}">
+                                            <td class="fw-semibold" th:text="${evento.nombre}"></td>
+                                            <td th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+                                            <td th:text="${evento.aforoMaximo}"></td>
+                                            <td th:text="${evento.inscripciones.size()}"></td>
+                                            <td th:classappend="${evento.aforoDisponible < 10} ? 'text-danger fw-bold' : 'text-success fw-bold'" th:text="${evento.aforoDisponible}"></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/validaciones.js}"></script>
+</body>
+</html>

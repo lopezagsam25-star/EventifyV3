@@ -1,0 +1,37 @@
+package com.salesianostriana.dam.controller;
+
+import com.salesianostriana.dam.service.EventoService;
+import com.salesianostriana.dam.service.InscripcionService;
+import com.salesianostriana.dam.service.OrganizadorService;
+import com.salesianostriana.dam.model.Evento;
+import lombok.RequiredArgsConstructor;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+@RequestMapping("/dashboard")
+@RequiredArgsConstructor
+public class DashboardController {
+    
+    private final EventoService eventoService;
+    private final OrganizadorService organizadorService;
+    private final InscripcionService inscripcionService;
+    
+    @GetMapping
+    public String dashboard(Model model) {
+        model.addAttribute("eventosMasInscripciones", eventoService.findEventosConMasInscripciones());
+        model.addAttribute("organizadoresMasEventos", organizadorService.findOrganizadoresConMasEventos());
+        // Cambio: ahora se obtienen todos los eventos con aforo disponible > 0
+        List<Evento> eventosConAforo = eventoService.findAll().stream()
+                .filter(e -> e.getAforoDisponible() > 0)
+                .collect(Collectors.toList());
+        model.addAttribute("eventosConAforoDisponible", eventosConAforo);
+        return "dashboard/index";
+    }
+}

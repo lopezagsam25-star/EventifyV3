@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva Inscripción - Eventify</title>
+    <!-- Bootstrap CSS + Icons + Google Fonts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .card-form {
+            border: none;
+            border-radius: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(5px);
+        }
+        .card-form:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        .card-header-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px 20px 0 0;
+            padding: 1.2rem 1.5rem;
+            border-bottom: none;
+        }
+        .card-header-custom h4 {
+            font-weight: 700;
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+            padding: 8px 20px;
+            border-radius: 50px;
+        }
+        .btn-custom:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+        .btn-secondary-custom {
+            background: #6c757d;
+            border: none;
+            font-weight: 500;
+            border-radius: 50px;
+            transition: all 0.3s;
+        }
+        .btn-secondary-custom:hover {
+            background: #5a6268;
+            transform: scale(1.02);
+        }
+        label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+        }
+        .required-star::after {
+            content: "*";
+            color: #e53e3e;
+            margin-left: 4px;
+        }
+        hr {
+            background: linear-gradient(90deg, transparent, #ccc, transparent);
+        }
+        .importe-final {
+            background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+        }
+        .alert-custom {
+            border-radius: 50px;
+            border: none;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="flex-grow-1 py-4">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-5">
+                    <!-- Mensajes flash de éxito/error -->
+                    <div th:if="${success}" class="alert alert-success alert-custom alert-dismissible fade show d-flex align-items-center" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <span th:text="${success}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    <div th:if="${error}" class="alert alert-danger alert-custom alert-dismissible fade show d-flex align-items-center" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <div class="card card-form shadow-lg">
+                        <div class="card-header-custom text-white">
+                            <h4>
+                                <i class="bi bi-ticket-perforated-fill"></i>
+                                Nueva Inscripción
+                            </h4>
+                        </div>
+                        <div class="card-body p-4">
+                            <form th:action="@{/inscripcion/guardar}" method="post" id="inscripcionForm" novalidate>
+                                <!-- Evento -->
+                                <div class="mb-4">
+                                    <label for="eventoId" class="form-label required-star">Evento</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0">
+                                            <i class="bi bi-calendar-event-fill text-secondary"></i>
+                                        </span>
+                                        <select class="form-select border-start-0" id="eventoId" name="eventoId" required>
+                                            <option value="">Seleccione un evento...</option>
+                                            <option th:each="evento : ${eventos}" 
+                                                    th:value="${evento.id}" 
+                                                    th:data-precio="${evento.precioEntrada}"
+                                                    th:text="${evento.nombre} + ' - ' + ${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')} + ' (' + ${#numbers.formatDecimal(evento.precioEntrada, 1, 2)} + '€)'">
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="invalid-feedback">Debe seleccionar un evento.</div>
+                                </div>
+                                
+                                <!-- Asistente -->
+                                <div class="mb-4">
+                                    <label for="asistenteId" class="form-label required-star">Asistente</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0">
+                                            <i class="bi bi-person-fill text-secondary"></i>
+                                        </span>
+                                        <select class="form-select border-start-0" id="asistenteId" name="asistenteId" required>
+                                            <option value="">Seleccione un asistente...</option>
+                                            <option th:each="asistente : ${asistentes}" th:value="${asistente.id}" 
+                                                    th:text="${asistente.nombre} + ' - ' + ${asistente.email}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="invalid-feedback">Debe seleccionar un asistente.</div>
+                                </div>
+                                
+                                <!-- Descuento -->
+                                <div class="mb-4">
+                                    <label for="descuento" class="form-label">Descuento (€)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0">
+                                            <i class="bi bi-tag-fill text-secondary"></i>
+                                        </span>
+                                        <input type="number" step="0.01" class="form-control border-start-0" id="descuento" name="descuento" value="0">
+                                    </div>
+                                </div>
+                                
+                                <!-- Importe Final (con estilo) -->
+                                <div class="mb-4 importe-final">
+                                    <label class="form-label fw-bold mb-1">Importe Final</label>
+                                    <h3 class="text-primary fw-bold mb-0" id="importeFinal">0.00 €</h3>
+                                </div>
+                                
+                                <!-- Observaciones -->
+                                <div class="mb-4">
+                                    <label for="observaciones" class="form-label">Observaciones</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0">
+                                            <i class="bi bi-chat-text-fill text-secondary"></i>
+                                        </span>
+                                        <textarea class="form-control border-start-0" id="observaciones" name="observaciones" rows="3" placeholder="Comentarios adicionales..."></textarea>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4">
+                                
+                                <div class="d-flex justify-content-between gap-2">
+                                    <a href="/inscripcion/lista" class="btn btn-secondary-custom px-4 py-2">
+                                        <i class="bi bi-arrow-left"></i> Cancelar
+                                    </a>
+                                    <button type="submit" class="btn btn-custom text-white px-4 py-2">
+                                        <i class="bi bi-save-fill"></i> Guardar Inscripción
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('inscripcionForm');
+            const selectEvento = document.getElementById('eventoId');
+            const selectAsistente = document.getElementById('asistenteId');
+            const inputDescuento = document.getElementById('descuento');
+            const spanImporteFinal = document.getElementById('importeFinal');
+
+            // Cálculo del importe final en tiempo real
+            function actualizarImporte() {
+                const selectedOption = selectEvento.options[selectEvento.selectedIndex];
+                const precioBase = selectedOption && selectedOption.value ? parseFloat(selectedOption.getAttribute('data-precio')) : 0;
+                const descuento = parseFloat(inputDescuento.value) || 0;
+                let importe = precioBase - descuento;
+                if (importe < 0) importe = 0;
+                spanImporteFinal.textContent = importe.toFixed(2) + ' €';
+            }
+
+            selectEvento.addEventListener('change', actualizarImporte);
+            inputDescuento.addEventListener('input', actualizarImporte);
+            actualizarImporte();
+
+            // Validación frontend
+            form.addEventListener('submit', function(event) {
+                let isValid = true;
+                
+                if (!selectEvento.value) {
+                    selectEvento.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    selectEvento.classList.remove('is-invalid');
+                }
+                
+                if (!selectAsistente.value) {
+                    selectAsistente.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    selectAsistente.classList.remove('is-invalid');
+                }
+                
+                if (!isValid) {
+                    event.preventDefault();
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-danger alert-custom alert-dismissible fade show d-flex align-items-center';
+                    alertDiv.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-2"></i> Por favor, complete todos los campos obligatorios.';
+                    alertDiv.setAttribute('role', 'alert');
+                    const closeBtn = document.createElement('button');
+                    closeBtn.type = 'button';
+                    closeBtn.className = 'btn-close';
+                    closeBtn.setAttribute('data-bs-dismiss', 'alert');
+                    alertDiv.appendChild(closeBtn);
+                    form.prepend(alertDiv);
+                    setTimeout(() => alertDiv.remove(), 3000);
+                }
+            });
+            
+            selectEvento.addEventListener('change', () => selectEvento.classList.remove('is-invalid'));
+            selectAsistente.addEventListener('change', () => selectAsistente.classList.remove('is-invalid'));
+        });
+    </script>
+</body>
+</html>

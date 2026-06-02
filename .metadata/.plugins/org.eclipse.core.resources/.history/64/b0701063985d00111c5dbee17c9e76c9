@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Eventify</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1) !important;
+        }
+        .table-hover tbody tr:hover {
+            background-color: rgba(102, 126, 234, 0.05);
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="flex-grow-1">
+        <div class="container mt-4">
+            <h1 class="mb-4 fw-bold"><i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard</h1>
+
+            <div class="row">
+                <!-- Eventos con más inscripciones -->
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm border-0 rounded-4 card-hover h-100">
+                        <div class="card-header bg-primary text-white rounded-top-4">
+                            <h5 class="mb-0"><i class="bi bi-trophy-fill me-2"></i>Eventos con más inscripciones</h5>
+                        </div>
+                        <div class="card-body">
+                            <div th:if="${eventosMasInscripciones.isEmpty()}" class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>No hay eventos registrados
+                            </div>
+                            <ul class="list-group list-group-flush" th:unless="${eventosMasInscripciones.isEmpty()}">
+                                <li class="list-group-item d-flex justify-content-between align-items-center"
+                                    th:each="evento : ${eventosMasInscripciones}">
+                                    <div>
+                                        <strong th:text="${evento.nombre}"></strong><br>
+                                        <small class="text-muted"
+                                            th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')}"></small>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill"
+                                        th:text="${evento.inscripciones.size()} + ' inscripciones'"></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Organizadores con más eventos -->
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm border-0 rounded-4 card-hover h-100">
+                        <div class="card-header bg-success text-white rounded-top-4">
+                            <h5 class="mb-0"><i class="bi bi-people-fill me-2"></i>Organizadores con más eventos</h5>
+                        </div>
+                        <div class="card-body">
+                            <div th:if="${organizadoresMasEventos.isEmpty()}" class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>No hay organizadores registrados
+                            </div>
+                            <ul class="list-group list-group-flush" th:unless="${organizadoresMasEventos.isEmpty()}">
+                                <li class="list-group-item d-flex justify-content-between align-items-center"
+                                    th:each="org : ${organizadoresMasEventos}">
+                                    <div>
+                                        <strong th:text="${org.nombre}"></strong><br>
+                                        <small class="text-muted" th:text="${org.areaResponsable}"></small>
+                                    </div>
+                                    <span class="badge bg-success rounded-pill"
+                                        th:text="${org.eventos.size()} + ' eventos'"></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Eventos con plazas disponibles -->
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm border-0 rounded-4 card-hover h-100">
+                        <div class="card-header bg-info text-white rounded-top-4">
+                            <h5 class="mb-0"><i class="bi bi-door-open-fill me-2"></i>Eventos con plazas disponibles</h5>
+                        </div>
+                        <div class="card-body">
+                            <div th:if="${eventosConPlazas.isEmpty()}" class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle me-2"></i>No hay eventos con plazas libres
+                            </div>
+                            <div class="table-responsive" th:unless="${eventosConPlazas.isEmpty()}">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Evento</th>
+                                            <th>Fecha</th>
+                                            <th>Aforo</th>
+                                            <th>Disponibles</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="evento : ${eventosConPlazas}">
+                                            <td th:text="${evento.nombre}"></td>
+                                            <td th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+                                            <td th:text="${evento.aforoMaximo}"></td>
+                                            <td class="text-success fw-bold" th:text="${evento.aforoDisponible}"></td>
+                                            <td>
+                                                <a th:href="@{/inscripcion/nuevo}" class="btn btn-sm btn-outline-primary rounded-pill">
+                                                    <i class="bi bi-pencil-square"></i> Inscribir
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Eventos completos -->
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm border-0 rounded-4 card-hover h-100">
+                        <div class="card-header bg-danger text-white rounded-top-4">
+                            <h5 class="mb-0"><i class="bi bi-exclamation-octagon-fill me-2"></i>Eventos completos</h5>
+                        </div>
+                        <div class="card-body">
+                            <div th:if="${eventosCompletos.isEmpty()}" class="alert alert-success">
+                                <i class="bi bi-check-circle me-2"></i>No hay eventos completos
+                            </div>
+                            <div class="table-responsive" th:unless="${eventosCompletos.isEmpty()}">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Evento</th>
+                                            <th>Fecha</th>
+                                            <th>Aforo</th>
+                                            <th>Inscripciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="evento : ${eventosCompletos}">
+                                            <td th:text="${evento.nombre}"></td>
+                                            <td th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+                                            <td th:text="${evento.aforoMaximo}"></td>
+                                            <td class="text-danger fw-bold" th:text="${evento.inscripciones.size()}"></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/validaciones.js}"></script>
+</body>
+
+</html>

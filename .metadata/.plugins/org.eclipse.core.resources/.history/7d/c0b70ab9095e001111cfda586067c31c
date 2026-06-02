@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <footer th:fragment="footer" class="bg-dark text-white mt-4 py-3">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2025 Eventify - Gestión de Eventos. Todos los derechos reservados.</p>
+            <small class="text-muted">Desarrollado con Spring Boot, Thymeleaf y Bootstrap</small>
+        </div>
+    </footer>
+</body>
+</html>

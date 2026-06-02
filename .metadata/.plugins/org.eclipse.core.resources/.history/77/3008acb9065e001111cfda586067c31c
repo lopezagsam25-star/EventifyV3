@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva Inscripción - Eventify</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <!-- Mensajes flash de éxito/error -->
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">Nueva Inscripción</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- CORRECCIÓN: th:action en lugar de action para incluir CSRF -->
+                        <form th:action="@{/inscripcion/guardar}" method="post" id="inscripcionForm" novalidate>
+                            <div class="mb-3">
+                                <label for="eventoId" class="form-label">Evento *</label>
+                                <select class="form-control" id="eventoId" name="eventoId" required>
+                                    <option value="">Seleccione un evento...</option>
+                                    <option th:each="evento : ${eventos}" 
+                                            th:value="${evento.id}" 
+                                            th:data-precio="${evento.precioEntrada}"
+                                            th:text="${evento.nombre} + ' - ' + ${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')} + ' (' + ${#numbers.formatDecimal(evento.precioEntrada, 1, 2)} + '€)'">
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback">Debe seleccionar un evento.</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="asistenteId" class="form-label">Asistente *</label>
+                                <select class="form-control" id="asistenteId" name="asistenteId" required>
+                                    <option value="">Seleccione un asistente...</option>
+                                    <option th:each="asistente : ${asistentes}" th:value="${asistente.id}" 
+                                            th:text="${asistente.nombre} + ' - ' + ${asistente.email}">
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback">Debe seleccionar un asistente.</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="descuento" class="form-label">Descuento (€)</label>
+                                <input type="number" step="0.01" class="form-control" id="descuento" name="descuento" value="0">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Importe Final:</label>
+                                <h4 class="text-primary" id="importeFinal">0.00 €</h4>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="observaciones" class="form-label">Observaciones</label>
+                                <textarea class="form-control" id="observaciones" name="observaciones" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between">
+                                <a href="/inscripcion/lista" class="btn btn-secondary">Cancelar</a>
+                                <button type="submit" class="btn btn-primary">Guardar Inscripción</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('inscripcionForm');
+            const selectEvento = document.getElementById('eventoId');
+            const selectAsistente = document.getElementById('asistenteId');
+            const inputDescuento = document.getElementById('descuento');
+            const spanImporteFinal = document.getElementById('importeFinal');
+
+            // Cálculo del importe final en tiempo real
+            function actualizarImporte() {
+                const selectedOption = selectEvento.options[selectEvento.selectedIndex];
+                const precioBase = selectedOption && selectedOption.value ? parseFloat(selectedOption.getAttribute('data-precio')) : 0;
+                const descuento = parseFloat(inputDescuento.value) || 0;
+                let importe = precioBase - descuento;
+                if (importe < 0) importe = 0;
+                spanImporteFinal.textContent = importe.toFixed(2) + ' €';
+            }
+
+            selectEvento.addEventListener('change', actualizarImporte);
+            inputDescuento.addEventListener('input', actualizarImporte);
+            actualizarImporte();
+
+            // Validación frontend
+            form.addEventListener('submit', function(event) {
+                let isValid = true;
+                
+                if (!selectEvento.value) {
+                    selectEvento.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    selectEvento.classList.remove('is-invalid');
+                }
+                
+                if (!selectAsistente.value) {
+                    selectAsistente.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    selectAsistente.classList.remove('is-invalid');
+                }
+                
+                if (!isValid) {
+                    event.preventDefault();
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-danger alert-dismissible fade show';
+                    alertDiv.innerHTML = 'Por favor, complete todos los campos obligatorios.';
+                    alertDiv.setAttribute('role', 'alert');
+                    const closeBtn = document.createElement('button');
+                    closeBtn.type = 'button';
+                    closeBtn.className = 'btn-close';
+                    closeBtn.setAttribute('data-bs-dismiss', 'alert');
+                    alertDiv.appendChild(closeBtn);
+                    form.prepend(alertDiv);
+                    setTimeout(() => alertDiv.remove(), 3000);
+                }
+            });
+            
+            selectEvento.addEventListener('change', () => selectEvento.classList.remove('is-invalid'));
+            selectAsistente.addEventListener('change', () => selectAsistente.classList.remove('is-invalid'));
+        });
+    </script>
+</body>
+</html>

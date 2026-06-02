@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Inscripción exitosa')}"></head>
+
+
+<body>
+	<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+	<div class="container mt-5">
+		<div class="row justify-content-center">
+			<div class="col-md-8">
+				<div class="card shadow-lg border-0 text-center">
+					<div class="card-body p-5">
+						<div class="mb-4">
+							<i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+						</div>
+						<h2 class="mb-3">¡Inscripción registrada con éxito!</h2>
+						<p class="lead">Los detalles de tu inscripción se muestran a continuación:</p>
+						<hr>
+						<div class="text-start">
+							<dl class="row">
+								<dt class="col-sm-4"><i class="bi bi-calendar-event"></i> Evento:</dt>
+								<dd class="col-sm-8" th:text="${inscripcion.evento.nombre}"></dd>
+
+								<dt class="col-sm-4"><i class="bi bi-person"></i> Asistente:</dt>
+								<dd class="col-sm-8"
+									th:text="${inscripcion.asistente.nombre} + ' (' + ${inscripcion.asistente.email} + ')'">
+								</dd>
+
+								<dt class="col-sm-4"><i class="bi bi-clock-history"></i> Fecha inscripción:</dt>
+								<dd class="col-sm-8"
+									th:text="${#temporals.format(inscripcion.fechaInscripcion, 'dd/MM/yyyy HH:mm')}">
+								</dd>
+
+								<dt class="col-sm-4"><i class="bi bi-tag"></i> Estado:</dt>
+								<dd class="col-sm-8">
+									<span class="badge"
+										th:classappend="${inscripcion.estado == 'CONFIRMADA'} ? 'bg-success' : 'bg-warning'"
+										th:text="${inscripcion.estado}"></span>
+								</dd>
+
+								<dt class="col-sm-4"><i class="bi bi-cash"></i> Importe pagado:</dt>
+								<dd class="col-sm-8"
+									th:text="${#numbers.formatDecimal(inscripcion.importePagado, 1, 2)} + ' €'"></dd>
+
+								<dt class="col-sm-4"><i class="bi bi-chat-text"></i> Observaciones:</dt>
+								<dd class="col-sm-8"
+									th:text="${inscripcion.observaciones != null ? inscripcion.observaciones : 'Ninguna'}">
+								</dd>
+							</dl>
+						</div>
+						<hr>
+						<div class="mt-4">
+							<a href="/dashboard" class="btn btn-primary btn-lg"><i class="bi bi-speedometer2"></i> Ir al
+								Dashboard</a>
+							<a href="/inscripcion/lista" class="btn btn-outline-secondary btn-lg"><i
+									class="bi bi-list-ul"></i> Ver todas</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{fragments/footer}"></div>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

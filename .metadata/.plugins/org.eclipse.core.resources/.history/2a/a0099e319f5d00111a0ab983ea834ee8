@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Dashboard - Eventify')}"></head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    
+    <div class="container mt-4">
+        <div class="hero-section text-center">
+            <h1><i class="bi bi-calendar-heart-fill"></i> Bienvenido a Eventify</h1>
+            <p>Gestiona tus eventos, asistentes y organizadores de forma sencilla y profesional.</p>
+        </div>
+        
+        <div class="row">
+            <!-- Eventos con más inscripciones -->
+            <div class="col-md-6 mb-4">
+                <div class="card dashboard-card h-100">
+                    <div class="card-header bg-transparent border-0 pt-3">
+                        <h5 class="card-title"><i class="bi bi-trophy-fill text-warning"></i> Eventos con más inscripciones</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${eventosMasInscripciones.isEmpty()}" class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> No hay eventos registrados.
+                        </div>
+                        <ul class="list-group list-group-flush" th:unless="${eventosMasInscripciones.isEmpty()}">
+                            <li class="list-group-item d-flex justify-content-between align-items-center"
+                                th:each="evento : ${eventosMasInscripciones}">
+                                <div>
+                                    <strong th:text="${evento.nombre}"></strong><br>
+                                    <small class="text-muted"><i class="bi bi-geo-alt"></i> <span th:text="${evento.ubicacion}"></span></small>
+                                </div>
+                                <span class="badge bg-primary rounded-pill">
+                                    <i class="bi bi-people-fill"></i> <span th:text="${evento.inscripciones.size()}"></span>
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Organizadores con más eventos -->
+            <div class="col-md-6 mb-4">
+                <div class="card dashboard-card h-100">
+                    <div class="card-header bg-transparent border-0 pt-3">
+                        <h5 class="card-title"><i class="bi bi-star-fill text-success"></i> Organizadores destacados</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${organizadoresMasEventos.isEmpty()}" class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> No hay organizadores registrados.
+                        </div>
+                        <ul class="list-group list-group-flush" th:unless="${organizadoresMasEventos.isEmpty()}">
+                            <li class="list-group-item d-flex justify-content-between align-items-center"
+                                th:each="org : ${organizadoresMasEventos}">
+                                <div>
+                                    <strong th:text="${org.nombre}"></strong><br>
+                                    <small class="text-muted"><i class="bi bi-briefcase"></i> <span th:text="${org.areaResponsable}"></span></small>
+                                </div>
+                                <span class="badge bg-success rounded-pill">
+                                    <i class="bi bi-calendar3"></i> <span th:text="${org.eventos.size()}"></span>
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Eventos con aforo bajo -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-warning bg-opacity-25">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle-fill text-warning"></i> Eventos con aforo disponible bajo (&lt; 10 plazas)</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${eventosAforoBajo.isEmpty()}" class="alert alert-success">
+                    <i class="bi bi-check-circle"></i> Todos los eventos tienen suficiente aforo disponible.
+                </div>
+                <div class="table-responsive" th:unless="${eventosAforoBajo.isEmpty()}">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Evento</th>
+                                <th>Fecha</th>
+                                <th>Ubicación</th>
+                                <th>Aforo Total</th>
+                                <th>Inscripciones</th>
+                                <th>Plazas libres</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="evento : ${eventosAforoBajo}">
+                                <td><i class="bi bi-calendar-event"></i> <span th:text="${evento.nombre}"></span></td>
+                                <td><i class="bi bi-clock"></i> <span th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')}"></span></td>
+                                <td><i class="bi bi-geo-alt"></i> <span th:text="${evento.ubicacion}"></span></td>
+                                <td><span class="badge bg-secondary" th:text="${evento.aforoMaximo}"></span></td>
+                                <td><span class="badge bg-info" th:text="${evento.inscripciones.size()}"></span></td>
+                                <td><span class="badge bg-danger" th:text="${evento.aforoDisponible}"></span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+package com.salesianostriana.dam.controller;
+
+import com.salesianostriana.dam.exception.EventoCompletoException;
+import com.salesianostriana.dam.exception.InscripcionDuplicadaException;
+import com.salesianostriana.dam.model.EstadoInscripcion;
+import com.salesianostriana.dam.model.InscripcionEvento;
+import com.salesianostriana.dam.service.AsistenteService;
+import com.salesianostriana.dam.service.EventoService;
+import com.salesianostriana.dam.service.InscripcionService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping("/inscripcion")
+@RequiredArgsConstructor
+public class InscripcionController {
+    
+    private final InscripcionService inscripcionService;
+    private final EventoService eventoService;
+    private final AsistenteService asistenteService;
+    
+    @GetMapping("/lista")
+    public String list(Model model) {
+        model.addAttribute("inscripciones", inscripcionService.findAll());
+        return "inscripcion/list";
+    }
+    
+    @GetMapping("/nuevo")
+    public String nuevo(Model model) {
+        model.addAttribute("eventos", eventoService.findAll());
+        model.addAttribute("asistentes", asistenteService.findAll());
+        return "inscripcion/form";
+    }
+    
+    @PostMapping("/guardar")
+    public String guardar(@RequestParam Long eventoId,
+                          @RequestParam Long asistenteId,
+                          @RequestParam(required = false) Double descuento,
+                          @RequestParam(required = false) String observaciones,
+                          RedirectAttributes flash) {
+        try {
+            InscripcionEvento inscripcion = inscripcionService.inscribir(eventoId, asistenteId, descuento, observaciones);
+            flash.addFlashAttribute("success", "Inscripción realizada correctamente");
+            return "redirect:/inscripcion/exito/" + inscripcion.getId();
+        } catch (InscripcionDuplicadaException | EventoCompletoException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+            return "redirect:/inscripcion/nuevo";
+        }
+    }
+
+    @GetMapping("/exito/{id}")
+    public String exito(@PathVariable Long id, Model model) {
+        InscripcionEvento inscripcion = inscripcionService.findById(id);
+        model.addAttribute("inscripcion", inscripcion);
+        return "inscripcion/success";
+    }
+    
+    @GetMapping("/cancelar/{id}")
+    public String cancelar(@PathVariable Long id, RedirectAttributes flash) {
+        inscripcionService.actualizarEstado(id, EstadoInscripcion.CANCELADA);
+        flash.addFlashAttribute("success", "Inscripción cancelada correctamente");
+        return "redirect:/inscripcion/lista";
+    }
+    
+    @GetMapping("/confirmar/{id}")
+    public String confirmar(@PathVariable Long id, RedirectAttributes flash) {
+        try {
+            inscripcionService.actualizarEstado(id, EstadoInscripcion.CONFIRMADA);
+            flash.addFlashAttribute("success", "Inscripción confirmada correctamente");
+        } catch (EventoCompletoException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/inscripcion/lista";
+    }
+    
+    @GetMapping("/eliminar/{id}")
+    public String eliminar(@PathVariable Long id, RedirectAttributes flash) {
+        inscripcionService.deleteById(id);
+        flash.addFlashAttribute("success", "Inscripción eliminada correctamente");
+        return "redirect:/inscripcion/lista";
+    }
+}

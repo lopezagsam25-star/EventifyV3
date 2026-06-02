@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva Inscripción - Eventify</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">Nueva Inscripción</h4>
+                    </div>
+                    <div class="card-body">
+                        <form action="/inscripcion/guardar" method="post" id="inscripcionForm">
+                            <div class="mb-3">
+                                <label for="eventoId" class="form-label">Evento *</label>
+                                <select class="form-control" id="eventoId" name="eventoId" required>
+                                    <option value="">Seleccione un evento...</option>
+                                    <option th:each="evento : ${eventos}" th:value="${evento.id}" 
+                                            th:text="${evento.nombre + ' - ' + #temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm') + ' (Precio: ' + #numbers.formatDecimal(evento.precioEntrada, 1, 2) + '€)'}">
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback" id="eventoError"></div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="asistenteId" class="form-label">Asistente *</label>
+                                <select class="form-control" id="asistenteId" name="asistenteId" required>
+                                    <option value="">Seleccione un asistente...</option>
+                                    <option th:each="asistente : ${asistentes}" th:value="${asistente.id}" 
+                                            th:text="${asistente.nombre + ' - ' + asistente.email}">
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback" id="asistenteError"></div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="descuento" class="form-label">Descuento (€)</label>
+                                <input type="number" step="0.01" class="form-control" id="descuento" name="descuento" value="0">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Importe Final:</label>
+                                <h4 class="text-primary" id="importeFinal">0.00 €</h4>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="observaciones" class="form-label">Observaciones</label>
+                                <textarea class="form-control" id="observaciones" name="observaciones" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between">
+                                <a href="/inscripcion/lista" class="btn btn-secondary">Cancelar</a>
+                                <button type="submit" class="btn btn-primary">Guardar Inscripción</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/validaciones.js}"></script>
+    <script>
+        // Cálculo dinámico del importe final en tiempo real
+        document.addEventListener('DOMContentLoaded', function() {
+            const selectEvento = document.getElementById('eventoId');
+            const inputDescuento = document.getElementById('descuento');
+            const spanImporteFinal = document.getElementById('importeFinal');
+            
+            // Precios simulados (en un caso real se obtendrían via AJAX)
+            // Aquí usamos los datos de los eventos que ya están en el select
+            // pero como no tenemos un mapa de precios, haremos una petición AJAX al backend
+            
+            async function actualizarImporte() {
+                const eventoId = selectEvento.value;
+                if (!eventoId) {
+                    spanImporteFinal.textContent = '0.00 €';
+                    return;
+                }
+                const descuento = parseFloat(inputDescuento.value) || 0;
+                
+                try {
+                    const response = await fetch(`/api/evento/${eventoId}/precio`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        let importe = data.precio - descuento;
+                        if (importe < 0) importe = 0;
+                        spanImporteFinal.textContent = importe.toFixed(2) + ' €';
+                    } else {
+                        spanImporteFinal.textContent = 'Error';
+                    }
+                } catch (error) {
+                    console.error('Error al obtener precio:', error);
+                    spanImporteFinal.textContent = 'Error';
+                }
+            }
+            
+            selectEvento.addEventListener('change', actualizarImporte);
+            inputDescuento.addEventListener('input', actualizarImporte);
+            
+            // Validación del formulario
+            const form = document.getElementById('inscripcionForm');
+            form.addEventListener('submit', function(e) {
+                let isValid = true;
+                const evento = document.getElementById('eventoId');
+                const asistente = document.getElementById('asistenteId');
+                
+                if (!evento.value) {
+                    mostrarError(evento, 'Debe seleccionar un evento');
+                    isValid = false;
+                } else {
+                    limpiarError(evento);
+                }
+                
+                if (!asistente.value) {
+                    mostrarError(asistente, 'Debe seleccionar un asistente');
+                    isValid = false;
+                } else {
+                    limpiarError(asistente);
+                }
+                
+                if (!isValid) {
+                    e.preventDefault();
+                }
+            });
+        });
+        
+        function mostrarError(input, mensaje) {
+            input.classList.add('is-invalid');
+            let errorDiv = input.nextElementSibling;
+            if (errorDiv && errorDiv.classList.contains('invalid-feedback')) {
+                errorDiv.textContent = mensaje;
+            } else {
+                errorDiv = document.createElement('div');
+                errorDiv.className = 'invalid-feedback';
+                errorDiv.textContent = mensaje;
+                input.parentNode.insertBefore(errorDiv, input.nextSibling);
+            }
+        }
+        
+        function limpiarError(input) {
+            input.classList.remove('is-invalid');
+            const errorDiv = input.nextElementSibling;
+            if (errorDiv && errorDiv.classList.contains('invalid-feedback')) {
+                errorDiv.remove();
+            }
+        }
+    </script>
+</body>
+</html>

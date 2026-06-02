@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Organizadores - Eventify</title>
+    <!-- Bootstrap CSS + Icons + Google Fonts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .card-list {
+            border: none;
+            border-radius: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(5px);
+        }
+        .card-list:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        .card-header-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px 20px 0 0;
+            padding: 1.2rem 1.5rem;
+            border-bottom: none;
+        }
+        .card-header-custom h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            padding: 8px 20px;
+            border-radius: 50px;
+        }
+        .btn-primary-custom:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+        .table-custom {
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .table-custom thead th {
+            background: #f8f9fc;
+            border-bottom: 2px solid #e9ecef;
+            font-weight: 600;
+            padding: 15px;
+            color: #4a5568;
+        }
+        .table-custom tbody tr {
+            transition: background 0.2s;
+        }
+        .table-custom tbody tr:hover {
+            background: #f8f9ff;
+        }
+        .badge-eventos {
+            background: #e9ecef;
+            color: #4a5568;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-weight: 500;
+        }
+        .btn-sm-custom {
+            margin: 0 2px;
+            border-radius: 50px;
+            padding: 5px 12px;
+            font-size: 0.8rem;
+        }
+        .alert-custom {
+            border-radius: 50px;
+            border: none;
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="flex-grow-1 py-4">
+        <div class="container">
+            <div class="card card-list shadow-lg">
+                <div class="card-header-custom text-white">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <h1>
+                            <i class="bi bi-person-badge-fill"></i> Lista de Organizadores
+                        </h1>
+                        <a href="/organizador/nuevo" class="btn btn-primary-custom text-white">
+                            <i class="bi bi-person-plus-fill"></i> Nuevo Organizador
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Alertas de éxito/error -->
+                    <div th:if="${success}" class="alert alert-success alert-custom alert-dismissible fade show d-flex align-items-center" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <span th:text="${success}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    <div th:if="${error}" class="alert alert-danger alert-custom alert-dismissible fade show d-flex align-items-center" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Tabla de organizadores -->
+                    <div class="table-responsive">
+                        <table class="table table-hover table-custom mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th><i class="bi bi-person-badge"></i> Nombre</th>
+                                    <th><i class="bi bi-envelope"></i> Email</th>
+                                    <th><i class="bi bi-briefcase"></i> Área Responsable</th>
+                                    <th><i class="bi bi-calendar-event"></i> Eventos</th>
+                                    <th><i class="bi bi-gear"></i> Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="organizador : ${organizadores}">
+                                    <td class="fw-semibold" th:text="${organizador.id}"></td>
+                                    <td th:text="${organizador.nombre}"></td>
+                                    <td th:text="${organizador.email}"></td>
+                                    <td th:text="${organizador.areaResponsable}"></td>
+                                    <td>
+                                        <span class="badge-eventos">
+                                            <i class="bi bi-calendar-check"></i> <span th:text="${organizador.eventos.size()}"></span>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/organizador/ver/{id}(id=${organizador.id})}" class="btn btn-sm btn-info btn-sm-custom">
+                                            <i class="bi bi-eye-fill"></i> Ver
+                                        </a>
+                                        <a th:href="@{/organizador/editar/{id}(id=${organizador.id})}" class="btn btn-sm btn-warning btn-sm-custom text-dark">
+                                            <i class="bi bi-pencil-fill"></i> Editar
+                                        </a>
+                                        <a th:href="@{/organizador/eliminar/{id}(id=${organizador.id})}" class="btn btn-sm btn-danger btn-sm-custom btn-delete">
+                                            <i class="bi bi-trash3-fill"></i> Eliminar
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Mensaje si no hay organizadores -->
+                    <div th:if="${#lists.isEmpty(organizadores)}" class="text-center py-4">
+                        <i class="bi bi-person-x fs-1 text-muted"></i>
+                        <p class="mt-2 text-muted">No hay organizadores registrados. <a href="/organizador/nuevo">Crea el primero</a>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/validaciones.js}"></script>
+</body>
+</html>
